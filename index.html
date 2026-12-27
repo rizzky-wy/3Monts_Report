@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SLC Online — SD Khalimul Khasan 1 Bilingual School</title>
-<!-- SUPABASE CLIENT LIBRARY -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Beta SLC (4 Penilai) — SD Khalimul Khasan 1 Bilingual School</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -452,8 +450,8 @@
   <div class="login-card">
     <div class="login-header">
       <div class="login-logo">🌱</div>
-      <h2 class="login-title">SLC Online — SD Khalimul Khasan 1</h2>
-      <p class="login-sub">Database Terhubung Cloud Supabase • Kelas 2</p>
+      <h2 class="login-title">Student-Led Conference (SLC)</h2>
+      <p class="login-sub">SD Khalimul Khasan 1 Bilingual School • Kelas 2</p>
     </div>
 
     <div class="role-selector">
@@ -484,10 +482,11 @@
     </form>
 
     <div class="login-info-box">
-      <strong>🔑 Akun Akses Online:</strong><br>
+      <strong>🔑 Akun Akses Beta:</strong><br>
       • Guru Kelas: username <code>guru</code> / sandi <code>guru123</code><br>
       • Guru Agama: username <code>agama</code> / sandi <code>agama123</code><br>
       • Murid & Ortu: Masukkan NISN/NIS siswa & PIN (contoh: <code>202560001</code> / sandi <code>123456</code>)<br>
+      <span style="color:var(--accent); font-weight:600;">💡 Hubungkan file index 2 dengan tombol Impor JSON Rapor!</span>
     </div>
   </div>
 </div>
@@ -499,7 +498,7 @@
       <div class="header-logo">🌱</div>
       <div class="header-title">
         <h1>Student-Led Conference (SLC) — SD Khalimul Khasan 1</h1>
-        <p>Database Cloud Supabase • Evaluasi 4 Pihak (Anak, Orang Tua, Guru Kelas, Guru Agama)</p>
+        <p>Aplikasi Evaluasi 4 Pihak (Anak, Orang Tua, Guru Kelas, Guru Agama) • Kelas 2 SD</p>
       </div>
     </div>
     <div class="header-user">
@@ -522,16 +521,16 @@
       <div id="tabGuruRekap" class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
           <div>
-            <h2 class="card-title" style="margin:0;">Rekap Evaluasi 4 Pihak (Online Cloud)</h2>
-            <p class="card-subtitle" style="margin:2px 0 0;">Unggah JSON hasil export dari Aplikasi Rapor (Index 2) untuk sinkronisasi nilai otomatis ke cloud</p>
+            <h2 class="card-title" style="margin:0;">Rekap Evaluasi 4 Pihak (Anak, Ortu, Guru Kelas, Guru Agama)</h2>
+            <p class="card-subtitle" style="margin:2px 0 0;">Unggah JSON hasil export dari Aplikasi Rapor (Index 2) untuk sinkronisasi nilai otomatis</p>
           </div>
           <div style="display:flex; gap:8px;">
             <label class="btn-submit" style="width:auto; padding:8px 16px; cursor:pointer; background:var(--emerald);">
               📥 Impor JSON Rapor (Index 2)
               <input type="file" accept=".json" style="display:none;" onchange="importIndex2JSON(event)">
             </label>
-            <button class="btn-submit" style="width:auto; padding:8px 16px; background:var(--primary);" onclick="refreshAllData()">
-              🔄 Segarkan Data Cloud
+            <button class="btn-submit" style="width:auto; padding:8px 16px; background:var(--primary);" onclick="exportSlcJSON()">
+              📤 Ekspor Data SLC
             </button>
           </div>
         </div>
@@ -560,7 +559,7 @@
 
       <!-- SUB-TAB 2: ATUR PERTANYAAN -->
       <div id="tabGuruPertanyaan" class="card" style="display:none;">
-        <h2 class="card-title">Pengaturan Pertanyaan & Pernyataan Evaluasi (Cloud)</h2>
+        <h2 class="card-title">Pengaturan Pertanyaan & Pernyataan Evaluasi</h2>
         <p class="card-subtitle">Atur dan tambah pertanyaan yang harus diisi oleh Murid (Anak) dan Orang Tua</p>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
@@ -586,7 +585,7 @@
 
       <!-- SUB-TAB 3: MANAJEMEN AKUN -->
       <div id="tabGuruAkun" class="card" style="display:none;">
-        <h2 class="card-title">Manajemen Akun & PIN Login Siswa (Cloud)</h2>
+        <h2 class="card-title">Manajemen Akun & PIN Login Siswa</h2>
         <p class="card-subtitle">Kelola NISN dan sandi PIN yang digunakan Anak & Orang Tua untuk login dari rumah</p>
         <div class="table-responsive">
           <table>
@@ -705,15 +704,7 @@
 </div>
 
 <script>
-// =========================================================================
-// ⚠️ MASUKKAN API KEY SUPABASE ANDA DI SINI
-// =========================================================================
-const SUPABASE_URL = "https://gantidenganurlproyekanda.supabase.co";
-const SUPABASE_ANON_KEY = "gantidengankunci_anon_supabasemilikanda";
-
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// DEFAULT QUESTIONS
+// DEFAULT QUESTIONS (Can be modified by Guru)
 const DEFAULT_QUESTIONS_MURID = [
   "Aku mendengarkan dan memperhatikan guru saat belajar di kelas.",
   "Aku berani bertanya dan menjawab pertanyaan di depan kelas.",
@@ -739,76 +730,82 @@ let state = {
     murid: [...DEFAULT_QUESTIONS_MURID],
     ortu: [...DEFAULT_QUESTIONS_ORTU]
   },
-  currentUser: null,
+  currentUser: null, // { role: 'guru_kelas'|'guru_agama'|'murid'|'orang_tua', id, name, nisn }
   currentSlideIdx: 0,
   activeSlcStudent: null
 };
 
-// LOAD FROM SUPABASE CLOUD
-async function fetchCloudData() {
-  try {
-    // 1. Fetch Students
-    const { data: studentsData, error: errSt } = await supabase
-      .from('slc_students')
-      .select('*')
-      .order('name', { ascending: true });
-
-    if (errSt) throw errSt;
-    if (studentsData) state.students = studentsData;
-
-    // 2. Fetch Settings
-    const { data: settingsData, error: errSet } = await supabase
-      .from('slc_settings')
-      .select('*')
-      .eq('id', 'global')
-      .single();
-
-    if (!errSet && settingsData) {
-      state.activeTriwulan = settingsData.active_triwulan || 'II';
-      state.questions.murid = settingsData.questions_murid || [...DEFAULT_QUESTIONS_MURID];
-      state.questions.ortu = settingsData.questions_ortu || [...DEFAULT_QUESTIONS_ORTU];
-    }
-  } catch (err) {
-    console.error("Gagal memuat dari Supabase, menggunakan data lokal:", err.message);
+// PERSISTENCE
+function loadLocalState() {
+  const local = localStorage.getItem('slc_4penilai_v3');
+  if (local) {
+    state = JSON.parse(local);
+  } else {
+    // Generate sample initial student data
+    state.students = [
+      {
+        nisn: '202560001',
+        name: 'ADIBA SHAKILA RAHMANIA',
+        password: '123456',
+        evaluations: {
+          murid: { ratings: [5, 4, 5, 4, 5, 5], comment: "Aku suka belajar bahasa Inggris, hafalan Juz Amma, dan senang menggambar." },
+          orang_tua: { ratings: [4, 5, 4, 4, 4, 5], comment: "Adiba di rumah mandiri, sudah tertib muroja'ah, namun kadang perlu didorong untuk lebih percaya diri." },
+          guru_kelas: { ratings: [4, 4, 5, 4, 4, 4], comment: "Aktif mengikuti pembelajaran, mandiri, dan berprestasi baik." },
+          guru_agama: { ratings: [5, 5, 4, 5, 5, 5], comment: "Sangat santun, hafalan Al-Qur'an lancar, dan beradab terpuji." }
+        }
+      }
+    ];
+    saveState();
   }
 }
 
-async function refreshAllData() {
-  await fetchCloudData();
-  renderGuruKelasDashboard();
+function saveState() {
+  localStorage.setItem('slc_4penilai_v3', JSON.stringify(state));
 }
 
-// IMPORT FROM INDEX 2 JSON (UPDATING CLOUD)
-async function importIndex2JSON(event) {
+// IMPORT FROM INDEX 2 JSON (SD KHALIMUL KHASAN 1 RAPOR)
+function importIndex2JSON(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = async function(e) {
+  reader.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && Array.isArray(parsed.students)) {
-        const scoreMap = { 'Exceptional': 5, 'A': 4, 'B': 3, 'C': 2, 'Defisit': 1 };
-        
-        const upsertPromises = parsed.students.map(async (st) => {
+        // Map students from index 2
+        state.activeTriwulan = parsed.activeTriwulan || 'II';
+        state.students = parsed.students.map(st => {
+          // Convert index 2 scores (Exceptional/A/B/C/Defisit) to ratings 1-5
+          const scoreMap = { 'Exceptional': 5, 'A': 4, 'B': 3, 'C': 2, 'Defisit': 1 };
+          
+          // Map Guru Kelas scores (averaging Kognitif, Afektif, Psikomotor, Sosial, Bilingual, dll)
           const gkKeys = ['RP', 'PI', 'RM', 'PM', 'KR', 'KI', 'EM', 'SH', 'MO', 'KS', 'KT', 'MK', 'MH', 'RE_PSI', 'KK', 'OT', 'LD', 'AT', 'KO', 'KD', 'SB', 'UQ', 'IN', 'EX', 'OB', 'RE_EXP', 'SO', 'FA', 'PH'];
           let gkSum = 0, gkCount = 0;
           gkKeys.forEach(k => {
             const val = st.scores?.[k];
-            if (val && scoreMap[val]) { gkSum += scoreMap[val]; gkCount++; }
+            if (val && scoreMap[val]) {
+              gkSum += scoreMap[val];
+              gkCount++;
+            }
           });
           const gkAvg = gkCount > 0 ? Math.round(gkSum / gkCount) : 4;
 
+          // Map Guru Agama scores (AQ, AK, IB)
           const gaKeys = ['AQ', 'AK', 'IB'];
           let gaSum = 0, gaCount = 0;
           gaKeys.forEach(k => {
             const val = st.scores?.[k];
-            if (val && scoreMap[val]) { gaSum += scoreMap[val]; gaCount++; }
+            if (val && scoreMap[val]) {
+              gaSum += scoreMap[val];
+              gaCount++;
+            }
           });
           const gaAvg = gaCount > 0 ? Math.round(gaSum / gaCount) : 4;
 
+          // Check if student already exists to retain existing murid/ortu ratings
           const existing = state.students.find(s => s.nisn === st.nis);
 
-          const payload = {
+          return {
             nisn: st.nis || '202560001',
             name: st.name || 'Siswa',
             password: existing?.password || '123456',
@@ -825,28 +822,31 @@ async function importIndex2JSON(event) {
               }
             }
           };
-
-          const { error } = await supabase
-            .from('slc_students')
-            .upsert(payload, { onConflict: 'nisn' });
-
-          if (error) throw error;
         });
 
-        await Promise.all(upsertPromises);
-        await fetchCloudData();
+        saveState();
         renderGuruKelasDashboard();
-        alert(`Berhasil mengimpor ${parsed.students.length} data siswa & penilaian guru langsung ke Cloud Supabase!`);
+        alert(`Berhasil mengimpor ${state.students.length} data siswa & penilaian guru dari Rapor Index 2!`);
       } else {
         alert('Format file JSON tidak sesuai dengan ekspor Aplikasi Rapor Index 2.');
       }
     } catch (err) {
-      alert('Gagal mengimpor ke cloud: ' + err.message);
+      alert('Gagal membaca file JSON: ' + err.message);
     } finally {
       event.target.value = '';
     }
   };
   reader.readAsText(file);
+}
+
+function exportSlcJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Data_SLC_4Penilai_Triwulan_${state.activeTriwulan}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // LOGIN LOGIC
@@ -869,12 +869,10 @@ function selectRole(role, btn) {
   }
 }
 
-async function handleLogin(e) {
+function handleLogin(e) {
   e.preventDefault();
   const userVal = document.getElementById('loginUsername').value.trim();
   const passVal = document.getElementById('loginPassword').value.trim();
-
-  await fetchCloudData(); // Sync terbaru
 
   if (selectedRole === 'guru_kelas') {
     if (userVal === 'guru' && passVal === 'guru123') {
@@ -925,4 +923,669 @@ function enterApp() {
   document.getElementById('viewMurid').style.display = 'none';
   document.getElementById('viewOrangTua').style.display = 'none';
 
-  if (state.currentUser.role === '
+  if (state.currentUser.role === 'guru_kelas') {
+    document.getElementById('viewGuruKelas').style.display = 'block';
+    switchGuruTab('rekap', document.querySelector('.nav-tab'));
+  } else if (state.currentUser.role === 'guru_agama') {
+    document.getElementById('viewGuruAgama').style.display = 'block';
+    setupGuruAgamaView();
+  } else if (state.currentUser.role === 'murid') {
+    document.getElementById('viewMurid').style.display = 'block';
+    setupMuridView();
+  } else if (state.currentUser.role === 'orang_tua') {
+    document.getElementById('viewOrangTua').style.display = 'block';
+    setupOrangTuaView();
+  }
+}
+
+// CALCULATE 4-WAY AVERAGES
+function getStudentStats(st) {
+  const roles = ['murid', 'orang_tua', 'guru_kelas', 'guru_agama'];
+  const totals = { murid: 0, orang_tua: 0, guru_kelas: 0, guru_agama: 0 };
+  const counts = { murid: 0, orang_tua: 0, guru_kelas: 0, guru_agama: 0 };
+  const status = {};
+
+  roles.forEach(r => {
+    const ev = st.evaluations?.[r];
+    if (ev && Array.isArray(ev.ratings) && ev.ratings.some(v => v > 0)) {
+      status[r] = true;
+      ev.ratings.forEach(val => {
+        if (val > 0) {
+          totals[r] += val;
+          counts[r]++;
+        }
+      });
+    } else {
+      status[r] = false;
+    }
+  });
+
+  const averages = {};
+  let totalSum = 0;
+  let activeRolesCount = 0;
+
+  roles.forEach(r => {
+    averages[r] = counts[r] > 0 ? (totals[r] / counts[r]) : 0;
+    if (averages[r] > 0) {
+      totalSum += averages[r];
+      activeRolesCount++;
+    }
+  });
+
+  const cumulativeAvg = activeRolesCount > 0 ? (totalSum / activeRolesCount) : 0;
+  const percentage = Math.round((cumulativeAvg / 5) * 100);
+
+  return {
+    status,
+    activeRolesCount,
+    averages,
+    cumulativeAvg: cumulativeAvg.toFixed(1),
+    percentage
+  };
+}
+
+// GURU KELAS VIEW
+function switchGuruTab(tab, btn) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('tabGuruRekap').style.display = 'none';
+  document.getElementById('tabGuruPertanyaan').style.display = 'none';
+  document.getElementById('tabGuruAkun').style.display = 'none';
+
+  if (tab === 'rekap') {
+    document.getElementById('tabGuruRekap').style.display = 'block';
+    renderGuruKelasDashboard();
+  } else if (tab === 'pertanyaan') {
+    document.getElementById('tabGuruPertanyaan').style.display = 'block';
+    renderQuestionsManager();
+  } else if (tab === 'akun') {
+    document.getElementById('tabGuruAkun').style.display = 'block';
+    renderAkunManager();
+  }
+}
+
+function renderGuruKelasDashboard() {
+  const tbody = document.getElementById('guruTableBody');
+  tbody.innerHTML = '';
+
+  state.students.forEach((st, idx) => {
+    const stats = getStudentStats(st);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td><strong>${st.nisn}</strong></td>
+      <td><span style="font-weight:700; color:var(--primary);">${st.name}</span></td>
+      <td style="text-align:center;">${stats.status.murid ? '✅ Selesai' : '⏳ Belum'}</td>
+      <td style="text-align:center;">${stats.status.orang_tua ? '✅ Selesai' : '⏳ Belum'}</td>
+      <td style="text-align:center;">${stats.status.guru_kelas ? '✅ Selesai' : '⏳ Belum'}</td>
+      <td style="text-align:center;">${stats.status.guru_agama ? '✅ Selesai' : '⏳ Belum'}</td>
+      <td>
+        <div class="progress-wrap">
+          <span>Skor: ${stats.cumulativeAvg}/5</span>
+          <span>${stats.percentage}%</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-fill" style="width: ${stats.percentage}%; background: ${stats.percentage >= 80 ? 'var(--emerald)' : stats.percentage >= 60 ? 'var(--amber)' : 'var(--rose)'};"></div>
+        </div>
+      </td>
+      <td style="text-align:center;">
+        <div style="display:flex; gap:6px; justify-content:center;">
+          <button class="btn-action btn-accent" onclick="startSlcPresentation('${st.nisn}')">▶ Mulai SLC</button>
+          <button class="btn-action" onclick="evaluateAsGuruKelas('${st.nisn}')">📝 Nilai</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function evaluateAsGuruKelas(nisn) {
+  const st = state.students.find(s => s.nisn === nisn);
+  if (!st) return;
+
+  const ratings = st.evaluations?.guru_kelas?.ratings || Array(6).fill(3);
+  const comment = st.evaluations?.guru_kelas?.comment || '';
+
+  const promptResult = prompt(`Masukkan nilai Guru Kelas untuk ${st.name} (6 nilai pisahkan dengan koma, skala 1-5)\nContoh: 4,4,5,4,4,4`, ratings.join(','));
+  if (promptResult === null) return;
+
+  const parsed = promptResult.split(',').map(v => Math.min(5, Math.max(1, parseInt(v) || 3)));
+  if (parsed.length !== 6) {
+    alert('Harus memasukkan 6 nilai!');
+    return;
+  }
+
+  const commentInput = prompt(`Catatan Refleksi Guru Kelas untuk ${st.name}:`, comment);
+
+  st.evaluations.guru_kelas = {
+    ratings: parsed,
+    comment: commentInput !== null ? commentInput : comment
+  };
+
+  saveState();
+  renderGuruKelasDashboard();
+}
+
+// QUESTION MANAGEMENT
+function renderQuestionsManager() {
+  const listMurid = document.getElementById('listQuestionsMurid');
+  const listOrtu = document.getElementById('listQuestionsOrtu');
+
+  listMurid.innerHTML = '';
+  state.questions.murid.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.innerHTML = `
+      <div style="font-size:12.5px; flex:1;"><strong>${idx + 1}.</strong> ${q}</div>
+      <div style="display:flex; gap:4px;">
+        <button class="btn-action" style="padding:4px 8px; font-size:11px;" onclick="editQuestion('murid', ${idx})">Edit</button>
+        <button class="btn-action" style="padding:4px 8px; font-size:11px; background:var(--rose-light); color:var(--rose);" onclick="deleteQuestion('murid', ${idx})">Hapus</button>
+      </div>
+    `;
+    listMurid.appendChild(div);
+  });
+
+  listOrtu.innerHTML = '';
+  state.questions.ortu.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.innerHTML = `
+      <div style="font-size:12.5px; flex:1;"><strong>${idx + 1}.</strong> ${q}</div>
+      <div style="display:flex; gap:4px;">
+        <button class="btn-action" style="padding:4px 8px; font-size:11px;" onclick="editQuestion('ortu', ${idx})">Edit</button>
+        <button class="btn-action" style="padding:4px 8px; font-size:11px; background:var(--rose-light); color:var(--rose);" onclick="deleteQuestion('ortu', ${idx})">Hapus</button>
+      </div>
+    `;
+    listOrtu.appendChild(div);
+  });
+}
+
+function addQuestion(type) {
+  const q = prompt(`Masukkan pernyataan baru untuk ${type === 'murid' ? 'Anak (Murid)' : 'Orang Tua'}:`);
+  if (q && q.trim()) {
+    state.questions[type].push(q.trim());
+    state.students.forEach(s => {
+      if (!s.evaluations[type]) s.evaluations[type] = { ratings: [], comment: '' };
+      s.evaluations[type].ratings.push(0);
+    });
+    saveState();
+    renderQuestionsManager();
+  }
+}
+
+function editQuestion(type, idx) {
+  const current = state.questions[type][idx];
+  const q = prompt(`Ubah pernyataan:`, current);
+  if (q && q.trim()) {
+    state.questions[type][idx] = q.trim();
+    saveState();
+    renderQuestionsManager();
+  }
+}
+
+function deleteQuestion(type, idx) {
+  if (confirm('Apakah Anda yakin ingin menghapus pernyataan ini?')) {
+    state.questions[type].splice(idx, 1);
+    state.students.forEach(s => {
+      if (s.evaluations?.[type]?.ratings) {
+        s.evaluations[type].ratings.splice(idx, 1);
+      }
+    });
+    saveState();
+    renderQuestionsManager();
+  }
+}
+
+// AKUN MANAGEMENT
+function renderAkunManager() {
+  const tbody = document.getElementById('guruAkunTableBody');
+  tbody.innerHTML = '';
+
+  state.students.forEach((st, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td><strong>${st.name}</strong></td>
+      <td><code>${st.nisn}</code></td>
+      <td>
+        <input type="text" class="form-control" style="width:120px; font-size:12px; padding:4px 8px;" id="pin_${st.nisn}" value="${st.password || '123456'}">
+      </td>
+      <td><span class="badge badge-success">Aktif</span></td>
+      <td>
+        <button class="btn-action btn-accent" style="padding:4px 10px; font-size:11px;" onclick="saveStudentPin('${st.nisn}')">Simpan PIN</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function saveStudentPin(nisn) {
+  const pinVal = document.getElementById(`pin_${nisn}`).value.trim();
+  if (!pinVal) {
+    alert('PIN tidak boleh kosong!');
+    return;
+  }
+  const st = state.students.find(s => s.nisn === nisn);
+  if (st) {
+    st.password = pinVal;
+    saveState();
+    alert(`PIN untuk ${st.name} berhasil disimpan!`);
+  }
+}
+
+// GURU AGAMA VIEW
+function setupGuruAgamaView() {
+  const select = document.getElementById('selectAgamaStudent');
+  select.innerHTML = '';
+  state.students.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.nisn;
+    opt.textContent = s.name;
+    select.appendChild(opt);
+  });
+
+  loadAgamaForm();
+}
+
+const AGAMA_DOMAINS = [
+  "Hafalan Al-Qur'an & Juz Amma (AQ)",
+  "Adab & Akhlak Terhadap Guru dan Teman (AK)",
+  "Semangat Ibadah Shalat & Berdoa (IB)",
+  "Membaca Iqra' / Al-Qur'an dengan Tartil",
+  "Kepatuhan Melaksanakan Sunnah Harian",
+  "Sikap Santun dan Hormat dalam Keseharian"
+];
+
+function loadAgamaForm() {
+  const nisn = document.getElementById('selectAgamaStudent').value;
+  const st = state.students.find(s => s.nisn === nisn);
+  if (!st) return;
+
+  const ev = st.evaluations?.guru_agama || { ratings: Array(6).fill(0), comment: '' };
+  const container = document.getElementById('agamaFormArea');
+
+  let html = `<div style="margin-top:10px;">`;
+  AGAMA_DOMAINS.forEach((domain, idx) => {
+    const val = ev.ratings?.[idx] || 0;
+    html += `
+      <div class="star-row">
+        <span class="star-label"><strong>${idx + 1}.</strong> ${domain}</span>
+        <div class="star-buttons" id="agama_stars_${idx}"></div>
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="form-group" style="margin-top:14px;">
+      <label style="font-weight:700;">Catatan Tambahan Guru Agama:</label>
+      <textarea id="agamaComment" class="form-control" rows="3" placeholder="Tuliskan catatan perkembangan hafalan dan akhlak...">${ev.comment || ''}</textarea>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+      <span class="badge badge-warning" id="agamaSaveBadge">Belum disimpan</span>
+      <button class="btn-submit" style="width:auto; padding:10px 24px;" onclick="saveAgamaEvaluation('${st.nisn}')">Simpan Penilaian Guru Agama</button>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+
+  AGAMA_DOMAINS.forEach((domain, idx) => {
+    const val = ev.ratings?.[idx] || 0;
+    renderStarButtons(`agama_stars_${idx}`, val, (newRating) => {
+      ev.ratings[idx] = newRating;
+    });
+  });
+}
+
+function renderStarButtons(containerId, currentRating, onSelect) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `star-btn ${i <= currentRating ? 'active' : ''}`;
+    btn.innerHTML = '★';
+    btn.onclick = () => {
+      onSelect(i);
+      renderStarButtons(containerId, i, onSelect);
+    };
+    container.appendChild(btn);
+  }
+}
+
+function saveAgamaEvaluation(nisn) {
+  const st = state.students.find(s => s.nisn === nisn);
+  if (!st) return;
+
+  const comment = document.getElementById('agamaComment').value.trim();
+  const ratings = [];
+  for (let i = 0; i < 6; i++) {
+    const activeStars = document.querySelectorAll(`#agama_stars_${i} .star-btn.active`).length;
+    ratings.push(activeStars || 3);
+  }
+
+  st.evaluations.guru_agama = { ratings, comment };
+  saveState();
+
+  const badge = document.getElementById('agamaSaveBadge');
+  badge.textContent = '✓ Berhasil disimpan!';
+  badge.className = 'badge badge-success';
+}
+
+// MURID (ANAK) VIEW
+function setupMuridView() {
+  const st = state.students.find(s => s.nisn === state.currentUser.nisn);
+  if (!st) return;
+
+  document.getElementById('muridWelcomeTitle').textContent = `🎒 Cermin Diriku — Evaluasi Mandiri ${st.name}`;
+
+  const ev = st.evaluations?.murid || { ratings: Array(state.questions.murid.length).fill(0), comment: '' };
+  const container = document.getElementById('muridQuestionsContainer');
+  container.innerHTML = '';
+
+  state.questions.murid.forEach((q, idx) => {
+    const val = ev.ratings?.[idx] || 0;
+    const div = document.createElement('div');
+    div.className = 'star-row';
+    div.innerHTML = `
+      <span class="star-label"><strong>${idx + 1}.</strong> ${q}</span>
+      <div class="star-buttons" id="murid_stars_${idx}"></div>
+    `;
+    container.appendChild(div);
+    renderStarButtons(`murid_stars_${idx}`, val, (newRating) => {
+      ev.ratings[idx] = newRating;
+    });
+  });
+
+  document.getElementById('muridComment').value = ev.comment || '';
+  renderMuridQuickStats(st);
+}
+
+function saveMuridEvaluation() {
+  const st = state.students.find(s => s.nisn === state.currentUser.nisn);
+  if (!st) return;
+
+  const ratings = [];
+  state.questions.murid.forEach((q, idx) => {
+    const stars = document.querySelectorAll(`#murid_stars_${idx} .star-btn.active`).length;
+    ratings.push(stars || 3);
+  });
+
+  const comment = document.getElementById('muridComment').value.trim();
+  st.evaluations.murid = { ratings, comment };
+
+  saveState();
+  renderMuridQuickStats(st);
+  alert('Evaluasimu sudah disimpan! Ayo mulai presentasi SLC.');
+}
+
+function renderMuridQuickStats(st) {
+  const stats = getStudentStats(st);
+  const card = document.getElementById('muridSummaryCard');
+
+  card.innerHTML = `
+    <h3 class="card-title">📊 Status Akumulasi 4 Penilai SLC</h3>
+    <p class="card-subtitle">Rata-rata dari semua pihak yang sudah menilai</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:14px;">
+      <div style="background:var(--slate-50); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--slate-200);">
+        <div style="font-size:11px; color:var(--slate-700);">Anak (🎒)</div>
+        <div style="font-size:15px; font-weight:700;">${stats.status.murid ? '✅ Selesai' : '⏳ Belum'}</div>
+      </div>
+      <div style="background:var(--slate-50); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--slate-200);">
+        <div style="font-size:11px; color:var(--slate-700);">Orang Tua (🏠)</div>
+        <div style="font-size:15px; font-weight:700;">${stats.status.orang_tua ? '✅ Selesai' : '⏳ Belum'}</div>
+      </div>
+      <div style="background:var(--slate-50); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--slate-200);">
+        <div style="font-size:11px; color:var(--slate-700);">Guru Kelas (👩‍🏫)</div>
+        <div style="font-size:15px; font-weight:700;">${stats.status.guru_kelas ? '✅ Selesai' : '⏳ Belum'}</div>
+      </div>
+      <div style="background:var(--slate-50); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--slate-200);">
+        <div style="font-size:11px; color:var(--slate-700);">Guru Agama (🕌)</div>
+        <div style="font-size:15px; font-weight:700;">${stats.status.guru_agama ? '✅ Selesai' : '⏳ Belum'}</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <strong>Skor Gabungan: ${stats.cumulativeAvg} / 5</strong>
+      <strong>${stats.percentage}%</strong>
+    </div>
+    <div class="progress-container" style="height:12px;">
+      <div class="progress-fill" style="width:${stats.percentage}%; background:var(--primary);"></div>
+    </div>
+  `;
+}
+
+// ORANG TUA VIEW (NO PRESENTATION MENU)
+function setupOrangTuaView() {
+  const st = state.students.find(s => s.nisn === state.currentUser.nisn);
+  if (!st) return;
+
+  document.getElementById('ortuWelcomeTitle').textContent = `🏠 Suara Orang Tua — Pendampingan Ananda ${st.name}`;
+
+  const ev = st.evaluations?.orang_tua || { ratings: Array(state.questions.ortu.length).fill(0), comment: '' };
+  const container = document.getElementById('ortuQuestionsContainer');
+  container.innerHTML = '';
+
+  state.questions.ortu.forEach((q, idx) => {
+    const val = ev.ratings?.[idx] || 0;
+    const div = document.createElement('div');
+    div.className = 'star-row';
+    div.innerHTML = `
+      <span class="star-label"><strong>${idx + 1}.</strong> ${q}</span>
+      <div class="star-buttons" id="ortu_stars_${idx}"></div>
+    `;
+    container.appendChild(div);
+    renderStarButtons(`ortu_stars_${idx}`, val, (newRating) => {
+      ev.ratings[idx] = newRating;
+    });
+  });
+
+  document.getElementById('ortuComment').value = ev.comment || '';
+}
+
+function saveOrtuEvaluation() {
+  const st = state.students.find(s => s.nisn === state.currentUser.nisn);
+  if (!st) return;
+
+  const ratings = [];
+  state.questions.ortu.forEach((q, idx) => {
+    const stars = document.querySelectorAll(`#ortu_stars_${idx} .star-btn.active`).length;
+    ratings.push(stars || 3);
+  });
+
+  const comment = document.getElementById('ortuComment').value.trim();
+  st.evaluations.orang_tua = { ratings, comment };
+
+  saveState();
+  const badge = document.getElementById('ortuSaveBadge');
+  badge.textContent = '✓ Penilaian berhasil disimpan!';
+  badge.className = 'badge badge-success';
+  alert('Terima kasih Ayah & Bunda, tanggapan telah berhasil disimpan.');
+}
+
+// PRESENTATION MODE (SLC)
+function launchCurrentSlc() {
+  const st = state.students.find(s => s.nisn === state.currentUser.nisn);
+  if (st) startSlcPresentation(st.nisn);
+}
+
+function startSlcPresentation(nisn) {
+  const st = state.students.find(s => s.nisn === nisn);
+  if (!st) return;
+
+  state.activeSlcStudent = st;
+  state.currentSlideIdx = 0;
+  document.getElementById('stageOverlay').classList.add('open');
+  renderSlide();
+}
+
+function closeStageMode() {
+  document.getElementById('stageOverlay').classList.remove('open');
+}
+
+function renderSlide() {
+  const st = state.activeSlcStudent;
+  const stats = getStudentStats(st);
+  const card = document.getElementById('stageCard');
+  document.getElementById('stageStudentTitle').textContent = `${st.name} — Kelas 2 (Al-Razi)`;
+
+  const slidesCount = 5;
+  document.getElementById('stageProgress').textContent = `Slide ${state.currentSlideIdx + 1} / ${slidesCount}`;
+
+  const slideTemplates = [
+    // Slide 1: Welcome
+    `
+      <div style="text-align:center;">
+        <span class="badge badge-success" style="font-size:13px; padding:6px 14px; margin-bottom:14px;">SLIDE 1: PEMBUKAAN</span>
+        <h2 style="font-size:32px; font-weight:800; color:var(--primary); margin:10px 0;">Halo, Saya ${st.name}! 👋</h2>
+        <p style="font-size:18px; font-style:italic; color:var(--slate-700); margin-bottom:24px;">“Assalamu’alaikum Ayah, Bunda, dan Bapak/Ibu Guru. Selamat datang di presentasiku!”</p>
+        <div style="background:var(--slate-50); border:2px dashed var(--primary); padding:20px; border-radius:18px; display:inline-block; text-align:left; max-width:620px;">
+          <strong style="color:var(--primary);">🗣️ Panduan Anak:</strong>
+          <p style="margin:6px 0 0; font-size:14px; line-height:1.5;">Ucapkan salam dengan percaya diri, sebutkan nama dan kelasmu, lalu sampaikan bahwa kamu ingin menceritakan pengalaman belajarmu di hadapan Ayah dan Bunda.</p>
+        </div>
+      </div>
+    `,
+    // Slide 2: Evaluasi Anak
+    `
+      <div>
+        <span class="badge badge-success" style="font-size:12px;">SLIDE 2: CERMIN DIRIKU (ANAK)</span>
+        <h2 style="font-size:24px; font-weight:800; color:var(--primary); margin:8px 0 12px;">Hasil Cermin Diriku & Apa yang Aku Sukai ⭐</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;">
+          <div>
+            <h4 style="margin:0 0 10px; font-size:15px; color:var(--slate-900);">Refleksi & Hal yang Aku Sukai:</h4>
+            <div style="background:var(--primary-light); color:var(--primary-dark); padding:16px; border-radius:14px; font-size:14.5px; line-height:1.5; font-weight:600; border-left:5px solid var(--primary);">
+              “${st.evaluations?.murid?.comment || 'Aku suka hafalan juz amma, bermain dengan teman, dan belajar di kelas.'}”
+            </div>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px; font-size:14px; color:var(--slate-700);">Penilaian Mandiri Saya:</h4>
+            ${state.questions.murid.slice(0, 5).map((q, i) => {
+              const stars = st.evaluations?.murid?.ratings?.[i] || 0;
+              return `
+                <div style="margin-bottom:8px; display:flex; justify-content:space-between; font-size:12.5px; font-weight:600;">
+                  <span style="flex:1; padding-right:8px;">${q}</span>
+                  <span style="color:#f59e0b;">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    // Slide 3: Orang Tua
+    `
+      <div>
+        <span class="badge badge-warning" style="font-size:12px;">SLIDE 3: SUARA DARI RUMAH (ORANG TUA)</span>
+        <h2 style="font-size:24px; font-weight:800; color:var(--amber); margin:8px 0 12px;">Kata Ayah & Bunda Tentang Diriku di Rumah 🏠</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;">
+          <div>
+            <h4 style="margin:0 0 10px; font-size:15px; color:var(--slate-900);">Harapan & Pesan Ayah Bunda:</h4>
+            <div style="background:var(--amber-light); color:var(--amber); padding:16px; border-radius:14px; font-size:14.5px; line-height:1.5; font-weight:600; border-left:5px solid var(--amber);">
+              “${st.evaluations?.orang_tua?.comment || 'Alhamdulillah Ananda sudah menunjukkan kemandirian dan kesantunan yang baik.'}”
+            </div>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px; font-size:14px; color:var(--slate-700);">Evaluasi dari Ayah & Bunda:</h4>
+            ${state.questions.ortu.slice(0, 5).map((q, i) => {
+              const stars = st.evaluations?.orang_tua?.ratings?.[i] || 0;
+              return `
+                <div style="margin-bottom:8px; display:flex; justify-content:space-between; font-size:12.5px; font-weight:600;">
+                  <span style="flex:1; padding-right:8px;">${q}</span>
+                  <span style="color:#f59e0b;">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    // Slide 4: Guru Kelas & Guru Agama
+    `
+      <div>
+        <span class="badge badge-success" style="font-size:12px;">SLIDE 4: APRESIASI GURU (SEKOLAH)</span>
+        <h2 style="font-size:24px; font-weight:800; color:var(--emerald); margin:8px 0 12px;">Tanggapan Bapak & Ibu Guru di Sekolah 🏫</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div style="background:var(--slate-50); border:1px solid var(--slate-200); padding:16px; border-radius:14px;">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="font-size:18px;">👩‍🏫</span>
+              <strong style="font-size:14px; color:var(--primary);">Guru Kelas:</strong>
+            </div>
+            <p style="font-size:13px; line-height:1.5; margin:0; font-style:italic;">
+              “${st.evaluations?.guru_kelas?.comment || 'Siswa aktif berpartisipasi, mandiri, dan sopan selama kegiatan belajar.'}”
+            </p>
+          </div>
+          <div style="background:var(--slate-50); border:1px solid var(--slate-200); padding:16px; border-radius:14px;">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="font-size:18px;">🕌</span>
+              <strong style="font-size:14px; color:var(--emerald);">Guru Agama:</strong>
+            </div>
+            <p style="font-size:13px; line-height:1.5; margin:0; font-style:italic;">
+              “${st.evaluations?.guru_agama?.comment || 'Semangat hafalan Al-Qur’an sangat baik dan memiliki adab sopan santun terpuji.'}”
+            </p>
+          </div>
+        </div>
+        <div style="margin-top:16px; background:var(--emerald-light); padding:12px; border-radius:10px; font-size:12px; font-weight:600; color:var(--emerald); text-align:center;">
+          🌟 Keberhasilan Utama: Menyeimbangkan potensi akademis, kemandirian, dan adab akhlak mulia.
+        </div>
+      </div>
+    `,
+    // Slide 5: Cumulative
+    `
+      <div style="text-align:center;">
+        <span class="badge badge-accent" style="font-size:12px;">SLIDE 5: AKUMULASI 4 PENILAI</span>
+        <h2 style="font-size:28px; font-weight:800; color:var(--primary); margin:8px 0 12px;">Akumulasi Hasil SLC: ${stats.percentage}%</h2>
+        
+        <div style="display:inline-block; width:100%; max-width:620px; margin:0 auto; text-align:left;">
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:14px;">
+            <div style="background:var(--slate-50); padding:12px; border-radius:12px; text-align:center; border:1px solid var(--slate-200);">
+              <span style="font-size:22px;">🎯</span>
+              <div style="font-size:11px; color:var(--slate-700);">Skor Gabungan</div>
+              <div style="font-size:16px; font-weight:800; color:var(--primary);">${stats.cumulativeAvg} / 5</div>
+            </div>
+            <div style="background:var(--slate-50); padding:12px; border-radius:12px; text-align:center; border:1px solid var(--slate-200);">
+              <span style="font-size:22px;">📊</span>
+              <div style="font-size:11px; color:var(--slate-700);">Jumlah Penilai</div>
+              <div style="font-size:16px; font-weight:800; color:var(--primary);">${stats.activeRolesCount} / 4 Pihak</div>
+            </div>
+            <div style="background:var(--slate-50); padding:12px; border-radius:12px; text-align:center; border:1px solid var(--slate-200);">
+              <span style="font-size:22px;">🌱</span>
+              <div style="font-size:11px; color:var(--slate-700);">Perkembangan</div>
+              <div style="font-size:16px; font-weight:800; color:var(--emerald);">Sangat Baik</div>
+            </div>
+          </div>
+
+          <div style="background:var(--primary-light); padding:16px; border-radius:16px; text-align:center; border:1px solid var(--accent-light);">
+            <h4 style="margin:0 0 6px; font-size:16px; color:var(--primary-dark);">“Terima Kasih Ayah, Bunda, Bapak & Ibu Guru!”</h4>
+            <p style="margin:0; font-size:13px; line-height:1.5;">Aku berjanji akan terus belajar dengan tekun, beradab santun, dan rajin ibadah di rumah maupun di sekolah.</p>
+          </div>
+        </div>
+      </div>
+    `
+  ];
+
+  card.innerHTML = slideTemplates[state.currentSlideIdx];
+}
+
+function nextSlide() {
+  if (state.currentSlideIdx < 4) {
+    state.currentSlideIdx++;
+    renderSlide();
+  } else {
+    closeStageMode();
+  }
+}
+
+function prevSlide() {
+  if (state.currentSlideIdx > 0) {
+    state.currentSlideIdx--;
+    renderSlide();
+  }
+}
+
+// INITIALIZE
+window.onload = function() {
+  loadLocalState();
+};
+</script>
+</body>
+</html>
