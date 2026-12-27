@@ -703,7 +703,15 @@
   </div>
 </div>
 
+<!-- Supabase JS Client via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+// INISIALISASI SUPABASE
+const SUPABASE_URL = https://gclcfnumtdgzsbbizogx.supabase.co;
+const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdjbGNmbnVtdGRnenNiYml6b2d4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTg5MDUsImV4cCI6MjExMzkzNDkwNX0.MgrHFacgwRmXmRcl1FwCmTP2SAy6rpOt8QFaF0245sE;
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 // DEFAULT QUESTIONS (Can be modified by Guru)
 const DEFAULT_QUESTIONS_MURID = [
   "Aku mendengarkan dan memperhatikan guru saat belajar di kelas.",
@@ -735,32 +743,64 @@ let state = {
   activeSlcStudent: null
 };
 
-// PERSISTENCE
-function loadLocalState() {
-  const local = localStorage.getItem('slc_4penilai_v3');
-  if (local) {
-    state = JSON.parse(local);
-  } else {
-    // Generate sample initial student data
-    state.students = [
-      {
-        nisn: '202560001',
-        name: 'ADIBA SHAKILA RAHMANIA',
-        password: '123456',
-        evaluations: {
-          murid: { ratings: [5, 4, 5, 4, 5, 5], comment: "Aku suka belajar bahasa Inggris, hafalan Juz Amma, dan senang menggambar." },
-          orang_tua: { ratings: [4, 5, 4, 4, 4, 5], comment: "Adiba di rumah mandiri, sudah tertib muroja'ah, namun kadang perlu didorong untuk lebih percaya diri." },
-          guru_kelas: { ratings: [4, 4, 5, 4, 4, 4], comment: "Aktif mengikuti pembelajaran, mandiri, dan berprestasi baik." },
-          guru_agama: { ratings: [5, 5, 4, 5, 5, 5], comment: "Sangat santun, hafalan Al-Qur'an lancar, dan beradab terpuji." }
+// PERSISTENCE DENGAN SUPABASE
+async function loadLocalState() {
+  try {
+    const { data, error } = await db
+      .from('slc_state')
+      .select('*')
+      .eq('id', 1)
+      .single();
+
+    if (error) throw error;
+
+    if (data && data.students && data.students.length > 0) {
+      state.activeTriwulan = data.active_triwulan || 'II';
+      state.students = data.students;
+      state.questions = (data.questions && data.questions.murid)
+        ? data.questions
+        : { murid: [...DEFAULT_QUESTIONS_MURID], ortu: [...DEFAULT_QUESTIONS_ORTU] };
+    } else {
+      // Data awal jika tabel Supabase masih kosong
+      state.students = [
+        {
+          nisn: '202560001',
+          name: 'ADIBA SHAKILA RAHMANIA',
+          password: '123456',
+          evaluations: {
+            murid: { ratings: [5, 4, 5, 4, 5, 5], comment: "Aku suka belajar bahasa Inggris, hafalan Juz Amma, dan senang menggambar." },
+            orang_tua: { ratings: [4, 5, 4, 4, 4, 5], comment: "Adiba di rumah mandiri, sudah tertib muroja'ah, namun kadang perlu didorong untuk lebih percaya diri." },
+            guru_kelas: { ratings: [4, 4, 5, 4, 4, 4], comment: "Aktif mengikuti pembelajaran, mandiri, dan berprestasi baik." },
+            guru_agama: { ratings: [5, 5, 4, 5, 5, 5], comment: "Sangat santun, hafalan Al-Qur'an lancar, dan beradab terpuji." }
+          }
         }
-      }
-    ];
-    saveState();
+      ];
+      await saveState();
+    }
+  } catch (err) {
+    console.error('Gagal memuat dari Supabase:', err);
+    alert('Gagal terhubung ke database Supabase. Periksa URL & Anon Key Anda.');
   }
 }
 
-function saveState() {
-  localStorage.setItem('slc_4penilai_v3', JSON.stringify(state));
+async function saveState() {
+  try {
+    const { error } = await db
+      .from('slc_state')
+      .update({
+        active_triwulan: state.activeTriwulan,
+        students: state.students,
+        questions: state.questions,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', 1);
+
+    if (error) throw error;
+    console.log('Data berhasil disinkronkan ke Supabase');
+  } catch (err) {
+    console.error('Gagal menyimpan ke Supabase:', err);
+    alert('Gagal menyimpan data ke server: ' + err.message);
+  }
 }
 
 // IMPORT FROM INDEX 2 JSON (SD KHALIMUL KHASAN 1 RAPOR)
@@ -1048,7 +1088,8 @@ function evaluateAsGuruKelas(nisn) {
   const ratings = st.evaluations?.guru_kelas?.ratings || Array(6).fill(3);
   const comment = st.evaluations?.guru_kelas?.comment || '';
 
-  const promptResult = prompt(`Masukkan nilai Guru Kelas untuk ${st.name} (6 nilai pisahkan dengan koma, skala 1-5)\nContoh: 4,4,5,4,4,4`, ratings.join(','));
+  const promptResult = prompt(`Masukkan nilai Guru Kelas untuk ${st.name} (6 nilai pisahkan dengan koma, skala 1-5)
+Contoh: 4,4,5,4,4,4`, ratings.join(','));
   if (promptResult === null) return;
 
   const parsed = promptResult.split(',').map(v => Math.min(5, Math.max(1, parseInt(v) || 3)));
@@ -1583,8 +1624,8 @@ function prevSlide() {
 }
 
 // INITIALIZE
-window.onload = function() {
-  loadLocalState();
+window.onload = async function() {
+  await loadLocalState();
 };
 </script>
 </body>
